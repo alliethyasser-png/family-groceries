@@ -1,0 +1,1220 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مقاضي العائلة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand: {
+              DEFAULT: '#F0E5DB',
+              light: '#FAF7F2',
+              dark: '#E3D4C5',
+              border: '#D6C4B2'
+            },
+            mocha: {
+              DEFAULT: '#474329',
+              dark: '#33301D',
+              light: '#5D5838',
+              soft: '#EBE7DC'
+            },
+            watermelon: {
+              DEFAULT: '#FC76B4',
+              dark: '#E05596',
+              soft: '#FFE6F2',
+              border: '#F9B4D5'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F0E5DB;
+      color: #474329;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 10px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    .toast-enter {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 bg-sand text-mocha selection:bg-watermelon-soft selection:text-mocha">
+
+  <!-- الهيدر الرئيسي بلون الأخضر الموكا -->
+  <header class="sticky top-0 z-30 bg-mocha text-sand-light shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-watermelon text-mocha-dark text-lg font-extrabold shrink-0 shadow-xs" aria-hidden="true">🛒</span>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate text-sand-light">مقاضي العائلة</h1>
+          <p class="text-[11px] text-sand/85 truncate">إدارة وإرسال طلبات المنزل بسهولة</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="userBadgeBtn"
+        onclick="openNameModal()"
+        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sand-light/15 hover:bg-sand-light/25 active:scale-95 transition text-xs sm:text-sm font-bold border border-sand-light/25 text-sand-light"
+      >
+        <span class="w-2 h-2 rounded-full bg-watermelon"></span>
+        <span id="headerUserName">اختر الاسم</span>
+      </button>
+    </div>
+
+    <!-- شريط التنقل -->
+    <nav class="bg-sand-light text-mocha border-b border-sand-border" aria-label="أقسام التطبيق">
+      <div class="max-w-4xl mx-auto grid grid-cols-3">
+        <button
+          type="button"
+          id="tabBtn-order"
+          onclick="switchTab('order')"
+          class="py-3 px-2 text-xs sm:text-sm font-extrabold border-b-[3px] border-watermelon text-mocha bg-sand/60 transition flex items-center justify-center gap-1.5"
+        >
+          <span>🛍️</span>
+          <span>طلب مقاضي</span>
+        </button>
+        <button
+          type="button"
+          id="tabBtn-inbox"
+          onclick="switchTab('inbox')"
+          class="py-3 px-2 text-xs sm:text-sm font-bold border-b-[3px] border-transparent text-mocha/65 hover:text-mocha transition flex items-center justify-center gap-1.5"
+        >
+          <span>📥</span>
+          <span>الطلبات الواردة</span>
+          <span id="incomingBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-watermelon text-mocha-dark font-extrabold">0</span>
+        </button>
+        <button
+          type="button"
+          id="tabBtn-manage"
+          onclick="switchTab('manage')"
+          class="py-3 px-2 text-xs sm:text-sm font-bold border-b-[3px] border-transparent text-mocha/65 hover:text-mocha transition flex items-center justify-center gap-1.5"
+        >
+          <span>⚙️</span>
+          <span>الأصناف والإعدادات</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 pt-4">
+
+    <!-- التبويب الأول: اختيار الأصناف -->
+    <section id="section-order" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-sand-light px-3.5 py-2.5 rounded-2xl border border-sand-border shadow-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-xs sm:text-sm font-bold text-mocha" id="selectionSummaryText">اضغط على أي صنف لزيادة عدده (1، 2، 3...)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="seedDemoOrderIfEmpty()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-watermelon-soft hover:bg-watermelon/30 text-mocha border border-watermelon-border transition"
+          >
+            طلب تجريبي
+          </button>
+          <button
+            type="button"
+            onclick="clearCart()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-800 bg-rose-100/80 hover:bg-rose-200/80 active:scale-95 transition"
+          >
+            تصفير الكل
+          </button>
+        </div>
+      </div>
+
+      <!-- شبكة بطاقات الأصناف -->
+      <div id="itemsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
+    </section>
+
+    <!-- التبويب الثاني: الطلبات الواردة -->
+    <section id="section-inbox" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-sand-light p-3 rounded-2xl border border-sand-border shadow-xs">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="filterMineBtn"
+            onclick="setInboxFilter(true)"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-mocha text-sand-light shadow-xs transition"
+          >
+            الواردة لي
+          </button>
+          <button
+            type="button"
+            id="filterAllBtn"
+            onclick="setInboxFilter(false)"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sand hover:bg-sand-dark text-mocha transition"
+          >
+            جميع طلبات العائلة
+          </button>
+        </div>
+        <span class="text-xs text-mocha/75 font-bold" id="inboxCurrentUserHint"></span>
+      </div>
+
+      <div id="ordersContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- التبويب الثالث: إدارة الأصناف والإعدادات -->
+    <section id="section-manage" class="hidden space-y-4">
+      <!-- بطاقة المستخدم الحالي -->
+      <div class="bg-sand-light p-4 rounded-2xl border border-sand-border shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-watermelon-soft border border-watermelon-border text-mocha flex items-center justify-center text-xl font-extrabold">
+            👤
+          </div>
+          <div>
+            <div class="text-xs text-mocha/70 font-bold">المستخدم الحالي على هذا الجهاز</div>
+            <div class="text-base font-extrabold text-mocha" id="manageCurrentUserText">غير محدد</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="openNameModal()"
+          class="px-4 py-2 rounded-xl bg-mocha hover:bg-mocha-dark text-sand-light text-xs sm:text-sm font-bold transition"
+        >
+          تغيير اسم المستخدم
+        </button>
+      </div>
+
+      <!-- عنوان إدارة الأصناف -->
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-mocha">إدارة الأصناف والأسعار (بالريال)</h2>
+          <p class="text-xs text-mocha/75">يمكنك إضافة صنف جديد، تعديل الاسم أو السعر، أو حذف صنف</p>
+        </div>
+        <button
+          type="button"
+          onclick="openItemModal(null)"
+          class="px-3.5 py-2 rounded-xl bg-watermelon hover:bg-watermelon-dark text-mocha-dark text-xs sm:text-sm font-extrabold shadow-xs transition flex items-center gap-1"
+        >
+          <span>+</span>
+          <span>إضافة صنف</span>
+        </button>
+      </div>
+
+      <!-- قائمة الأصناف القابلة للتعديل -->
+      <div id="manageItemsList" class="space-y-2"></div>
+    </section>
+
+  </main>
+
+  <!-- الشريط السفلي الثابت للإجمالي والإرسال -->
+  <footer id="bottomBar" class="fixed bottom-0 inset-x-0 z-30 bg-sand-light/95 backdrop-blur border-t border-sand-border shadow-[0_-4px_16px_rgba(71,67,41,0.1)]">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[11px] text-mocha/70 font-bold">الإجمالي الكلي للطلب</div>
+        <div class="text-lg sm:text-2xl font-extrabold text-mocha truncate" id="liveTotalText">0 ريال</div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="copyOrderText()"
+          class="px-3 py-2.5 rounded-xl border border-watermelon-border bg-watermelon-soft hover:bg-watermelon/30 active:scale-95 text-mocha text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5"
+        >
+          <span>📋</span>
+          <span>نسخ الرسالة</span>
+        </button>
+        <button
+          type="button"
+          onclick="openSendModal()"
+          class="px-4 py-2.5 rounded-xl bg-mocha hover:bg-mocha-dark active:scale-95 text-sand-light text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-1.5"
+        >
+          <span>🚀</span>
+          <span>إرسال الطلب</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- نافذة 1: اختيار / تسجيل اسم المستخدم -->
+  <div id="nameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-mocha-dark/55 backdrop-blur-[2px] p-4" onclick="backdropClose(event, 'nameModal')">
+    <div class="bg-sand-light rounded-3xl max-w-md w-full p-5 shadow-2xl border border-sand-border space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-mocha">من يستخدم التطبيق الآن؟</h3>
+        <button type="button" onclick="closeModal('nameModal')" class="w-8 h-8 rounded-full bg-sand hover:bg-sand-dark text-mocha font-bold">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-mocha/75 leading-relaxed">
+        اختر اسمك السريع أو اكتب أي اسم ليظهر عند إرسال واستقبال الطلبات بين أفراد العائلة.
+      </p>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="quickPickUser('أبي')" class="px-3.5 py-1.5 rounded-full bg-watermelon-soft hover:bg-watermelon/35 text-mocha border border-watermelon-border text-xs sm:text-sm font-extrabold transition">أبي</button>
+        <button type="button" onclick="quickPickUser('أمي')" class="px-3.5 py-1.5 rounded-full bg-watermelon-soft hover:bg-watermelon/35 text-mocha border border-watermelon-border text-xs sm:text-sm font-extrabold transition">أمي</button>
+        <button type="button" onclick="quickPickUser('أخي')" class="px-3.5 py-1.5 rounded-full bg-watermelon-soft hover:bg-watermelon/35 text-mocha border border-watermelon-border text-xs sm:text-sm font-extrabold transition">أخي</button>
+        <button type="button" onclick="quickPickUser('أختي')" class="px-3.5 py-1.5 rounded-full bg-watermelon-soft hover:bg-watermelon/35 text-mocha border border-watermelon-border text-xs sm:text-sm font-extrabold transition">أختي</button>
+        <button type="button" onclick="quickPickUser('الليث')" class="px-3.5 py-1.5 rounded-full bg-watermelon-soft hover:bg-watermelon/35 text-mocha border border-watermelon-border text-xs sm:text-sm font-extrabold transition">الليث</button>
+      </div>
+
+      <div>
+        <label for="userNameInput" class="block text-xs font-bold text-mocha mb-1">أو اكتب اسمك هنا:</label>
+        <input
+          type="text"
+          id="userNameInput"
+          placeholder="مثال: أبي، أمي، أختي، أو أي اسم..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand-border focus:outline-none focus:ring-2 focus:ring-watermelon text-sm text-mocha"
+          onkeydown="if(event.key==='Enter') saveUserName()"
+        />
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('nameModal')" class="px-4 py-2 rounded-xl border border-sand-border text-mocha text-xs sm:text-sm font-bold hover:bg-sand">إلغاء</button>
+        <button type="button" onclick="saveUserName()" class="px-5 py-2 rounded-xl bg-mocha hover:bg-mocha-dark text-sand-light text-xs sm:text-sm font-bold">حفظ الاسم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة 2: ملاحظة الصنف -->
+  <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-mocha-dark/55 backdrop-blur-[2px] p-4" onclick="backdropClose(event, 'noteModal')">
+    <div class="bg-sand-light rounded-3xl max-w-md w-full p-5 shadow-2xl border border-sand-border space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-extrabold text-mocha" id="noteModalTitle">ملاحظة الصنف</h3>
+        <button type="button" onclick="closeModal('noteModal')" class="w-8 h-8 rounded-full bg-sand hover:bg-sand-dark text-mocha font-bold">✕</button>
+      </div>
+      <div>
+        <label for="itemNoteInput" class="block text-xs font-bold text-mocha mb-1">ملاحظة قصيرة لهذا الصنف (اختياري):</label>
+        <input
+          type="text"
+          id="itemNoteInput"
+          placeholder="مثال: بدون فلفل، تاريخ جديد، بارد..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand-border focus:outline-none focus:ring-2 focus:ring-watermelon text-sm text-mocha"
+          onkeydown="if(event.key==='Enter') saveItemNote()"
+        />
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeModal('noteModal')" class="px-4 py-2 rounded-xl border border-sand-border text-mocha text-xs sm:text-sm font-bold hover:bg-sand">إلغاء</button>
+        <button type="button" onclick="saveItemNote()" class="px-5 py-2 rounded-xl bg-mocha hover:bg-mocha-dark text-sand-light text-xs sm:text-sm font-bold">حفظ الملاحظة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة 3: إرسال الطلب -->
+  <div id="sendModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-mocha-dark/55 backdrop-blur-[2px] p-4" onclick="backdropClose(event, 'sendModal')">
+    <div class="bg-sand-light rounded-3xl max-w-md w-full p-5 shadow-2xl border border-sand-border space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-mocha">إرسال طلب المقاضي</h3>
+        <button type="button" onclick="closeModal('sendModal')" class="w-8 h-8 rounded-full bg-sand hover:bg-sand-dark text-mocha font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-mocha mb-1.5">اختر المستلم من العائلة:</label>
+        <div id="recipientChips" class="flex flex-wrap gap-2 mb-2"></div>
+        <select
+          id="recipientSelect"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-sand-border bg-white focus:outline-none focus:ring-2 focus:ring-watermelon text-sm text-mocha"
+        ></select>
+      </div>
+
+      <div>
+        <label for="customRecipientInput" class="block text-xs font-bold text-mocha mb-1">أو اكتب اسم مستلم آخر:</label>
+        <input
+          type="text"
+          id="customRecipientInput"
+          placeholder="مثال: أبي، أمي، أختي..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand-border focus:outline-none focus:ring-2 focus:ring-watermelon text-sm text-mocha"
+        />
+      </div>
+
+      <div>
+        <label for="generalNoteInput" class="block text-xs font-bold text-mocha mb-1">ملاحظة عامة للطلب (اختياري):</label>
+        <textarea
+          id="generalNoteInput"
+          rows="2"
+          placeholder="مثال: خذ الباقي أو لا تتأخر..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand-border focus:outline-none focus:ring-2 focus:ring-watermelon text-sm text-mocha"
+        ></textarea>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-watermelon-soft border border-watermelon-border flex items-center justify-between text-xs sm:text-sm font-extrabold text-mocha">
+        <span id="sendCountSummary">عدد الأصناف: 0</span>
+        <span id="sendTotalSummary">الإجمالي: 0 ريال</span>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('sendModal')" class="px-4 py-2 rounded-xl border border-sand-border text-mocha text-xs sm:text-sm font-bold hover:bg-sand">إلغاء</button>
+        <button type="button" onclick="confirmSendOrder()" class="px-5 py-2 rounded-xl bg-mocha hover:bg-mocha-dark text-sand-light text-xs sm:text-sm font-bold shadow-sm">إرسال الطلب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة 4: إضافة / تعديل صنف -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-mocha-dark/55 backdrop-blur-[2px] p-4" onclick="backdropClose(event, 'itemModal')">
+    <div class="bg-sand-light rounded-3xl max-w-md w-full p-5 shadow-2xl border border-sand-border space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-mocha" id="itemModalTitle">إضافة صنف جديد</h3>
+        <button type="button" onclick="closeModal('itemModal')" class="w-8 h-8 rounded-full bg-sand hover:bg-sand-dark text-mocha font-bold">✕</button>
+      </div>
+
+      <div>
+        <label for="itemNameInput" class="block text-xs font-bold text-mocha mb-1">اسم الصنف:</label>
+        <input
+          type="text"
+          id="itemNameInput"
+          placeholder="مثال: حليب طازج"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand-border focus:outline-none focus:ring-2 focus:ring-watermelon text-sm text-mocha"
+        />
+      </div>
+
+      <div>
+        <label for="itemPriceInput" class="block text-xs font-bold text-mocha mb-1">سعر القطعة (بالريال):</label>
+        <input
+          type="number"
+          id="itemPriceInput"
+          min="0"
+          step="1"
+          placeholder="مثال: 100"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand-border focus:outline-none focus:ring-2 focus:ring-watermelon text-sm text-mocha"
+        />
+      </div>
+
+      <p id="itemFormError" class="hidden text-xs font-bold text-rose-700"></p>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('itemModal')" class="px-4 py-2 rounded-xl border border-sand-border text-mocha text-xs sm:text-sm font-bold hover:bg-sand">إلغاء</button>
+        <button type="button" onclick="saveItem()" class="px-5 py-2 rounded-xl bg-mocha hover:bg-mocha-dark text-sand-light text-xs sm:text-sm font-bold">حفظ الصنف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط التنبيهات السفلي (بديل alert) -->
+  <div id="toastBanner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-full bg-mocha text-sand-light border border-watermelon/50 text-xs sm:text-sm font-bold shadow-xl toast-enter"></div>
+
+  <script>
+    /**
+     * قائمة الأصناف الافتراضية بالريال
+     */
+    const DEFAULT_ITEMS = [
+      { id: '1', name: 'قوة جبل', price: 300 },
+      { id: '2', name: 'قرون', price: 400 },
+      { id: '3', name: 'زبادي صغير', price: 100 },
+      { id: '4', name: 'زبادي كبير', price: 300 },
+      { id: '5', name: 'شقاره', price: 300 },
+      { id: '6', name: 'عصير ابو مئه', price: 100 },
+      { id: '7', name: 'جبنه سالم', price: 50 },
+      { id: '8', name: 'جبنه مالح', price: 100 },
+      { id: '9', name: 'طحينيه', price: 100 },
+      { id: '10', name: 'اندومي', price: 170 },
+      { id: '11', name: 'جعالة بيسان', price: 100 },
+      { id: '12', name: 'روتي', price: 50 },
+      { id: '13', name: 'بسكوت', price: 100 },
+      { id: '14', name: 'شطه', price: 50 },
+      { id: '15', name: 'نعمان', price: 50 },
+      { id: '16', name: 'رنجو', price: 50 },
+      { id: '17', name: 'كعبول', price: 50 },
+      { id: '18', name: 'جعاله مشكله', price: 100 }
+    ];
+
+    const DEFAULT_MEMBERS = ['أبي', 'أمي', 'أخي', 'أختي', 'الليث'];
+
+    function safeLoadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    const state = {
+      currentUser: localStorage.getItem('family_groceries_user') || '',
+      items: safeLoadJson('family_groceries_items', DEFAULT_ITEMS),
+      orders: safeLoadJson('family_groceries_orders', []),
+      members: safeLoadJson('family_groceries_members', DEFAULT_MEMBERS),
+      quantities: {},
+      itemNotes: {},
+      filterOnlyMine: true,
+      editingItemId: null,
+      notingItemId: null,
+      selectedRecipient: ''
+    };
+
+    function persistState() {
+      try {
+        localStorage.setItem('family_groceries_user', state.currentUser);
+        localStorage.setItem('family_groceries_items', JSON.stringify(state.items));
+        localStorage.setItem('family_groceries_orders', JSON.stringify(state.orders));
+        localStorage.setItem('family_groceries_members', JSON.stringify(state.members));
+      } catch (_) {}
+    }
+
+    let toastTimeout = null;
+    function showMessage(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    /* ---------------- نظام اسم المستخدم ---------------- */
+    function openNameModal() {
+      document.getElementById('userNameInput').value = state.currentUser;
+      openModal('nameModal');
+      setTimeout(() => document.getElementById('userNameInput').focus(), 80);
+    }
+
+    function quickPickUser(name) {
+      document.getElementById('userNameInput').value = name;
+      saveUserName();
+    }
+
+    function saveUserName() {
+      const input = document.getElementById('userNameInput');
+      const name = input.value.trim();
+      if (!name) {
+        showMessage('يرجى كتابة أو اختيار اسم أولاً');
+        return;
+      }
+      state.currentUser = name;
+      if (!state.members.includes(name)) {
+        state.members.unshift(name);
+      }
+      persistState();
+      syncUserUI();
+      closeModal('nameModal');
+      renderOrders();
+      showMessage(`تم حفظ الاسم: ${name}`);
+    }
+
+    function syncUserUI() {
+      const displayName = state.currentUser || 'اختر الاسم';
+      document.getElementById('headerUserName').textContent = displayName;
+      document.getElementById('manageCurrentUserText').textContent = state.currentUser || 'غير محدد (اضغط للاختيار)';
+      document.getElementById('inboxCurrentUserHint').textContent = state.currentUser
+        ? `حسابك الحالي: ${state.currentUser}`
+        : 'لم يتم تحديد اسم مستخدم بعد';
+      updateIncomingBadge();
+    }
+
+    function updateIncomingBadge() {
+      const badge = document.getElementById('incomingBadge');
+      const pendingForMe = state.orders.filter(
+        o => !o.completed && (!state.currentUser || o.recipient === state.currentUser)
+      ).length;
+
+      if (pendingForMe > 0) {
+        badge.textContent = String(pendingForMe);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    /* ---------------- التبويبات ---------------- */
+    function switchTab(tab) {
+      const sections = {
+        order: document.getElementById('section-order'),
+        inbox: document.getElementById('section-inbox'),
+        manage: document.getElementById('section-manage')
+      };
+      const buttons = {
+        order: document.getElementById('tabBtn-order'),
+        inbox: document.getElementById('tabBtn-inbox'),
+        manage: document.getElementById('tabBtn-manage')
+      };
+
+      Object.keys(sections).forEach(key => {
+        const isActive = key === tab;
+        sections[key].classList.toggle('hidden', !isActive);
+        buttons[key].classList.toggle('border-watermelon', isActive);
+        buttons[key].classList.toggle('text-mocha', isActive);
+        buttons[key].classList.toggle('font-extrabold', isActive);
+        buttons[key].classList.toggle('bg-sand/60', isActive);
+        buttons[key].classList.toggle('border-transparent', !isActive);
+        buttons[key].classList.toggle('text-mocha/65', !isActive);
+        buttons[key].classList.toggle('font-bold', !isActive);
+      });
+
+      const bottomBar = document.getElementById('bottomBar');
+      bottomBar.classList.toggle('hidden', tab !== 'order');
+
+      if (tab === 'inbox') renderOrders();
+      if (tab === 'manage') renderManageItems();
+    }
+
+    /* ---------------- زيادة وتقليل الأصناف ---------------- */
+    function incrementItem(itemId) {
+      const current = Number(state.quantities[itemId] || 0);
+      state.quantities[itemId] = current + 1;
+      renderItemsGrid();
+    }
+
+    function decrementItem(event, itemId) {
+      event.stopPropagation();
+      const current = Number(state.quantities[itemId] || 0);
+      if (current <= 1) {
+        delete state.quantities[itemId];
+        delete state.itemNotes[itemId];
+      } else {
+        state.quantities[itemId] = current - 1;
+      }
+      renderItemsGrid();
+    }
+
+    function openItemNoteModal(event, itemId) {
+      event.stopPropagation();
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      state.notingItemId = itemId;
+      document.getElementById('noteModalTitle').textContent = `ملاحظة لصنف: ${item.name}`;
+      document.getElementById('itemNoteInput').value = state.itemNotes[itemId] || '';
+      openModal('noteModal');
+      setTimeout(() => document.getElementById('itemNoteInput').focus(), 80);
+    }
+
+    function saveItemNote() {
+      const id = state.notingItemId;
+      if (!id) return;
+      const note = document.getElementById('itemNoteInput').value.trim();
+      if (note) {
+        state.itemNotes[id] = note;
+      } else {
+        delete state.itemNotes[id];
+      }
+      closeModal('noteModal');
+      renderItemsGrid();
+      showMessage(note ? 'تم حفظ ملاحظة الصنف' : 'تمت إزالة الملاحظة');
+    }
+
+    function clearCart() {
+      state.quantities = {};
+      state.itemNotes = {};
+      renderItemsGrid();
+      showMessage('تم تصفير جميع الأصناف المختارة');
+    }
+
+    function getSelectedLines() {
+      const lines = [];
+      for (const item of state.items) {
+        const qty = Number(state.quantities[item.id] || 0);
+        if (qty > 0) {
+          const unitPrice = Number(item.price) || 0;
+          lines.push({
+            itemId: item.id,
+            name: item.name,
+            unitPrice,
+            quantity: qty,
+            subtotal: unitPrice * qty,
+            note: (state.itemNotes[item.id] || '').trim()
+          });
+        }
+      }
+      return lines;
+    }
+
+    function getTotalAmount() {
+      return getSelectedLines().reduce((acc, line) => acc + line.subtotal, 0);
+    }
+
+    function renderItemsGrid() {
+      const grid = document.getElementById('itemsGrid');
+      const lines = getSelectedLines();
+      const total = getTotalAmount();
+
+      document.getElementById('liveTotalText').textContent = `${total} ريال`;
+      document.getElementById('selectionSummaryText').textContent = lines.length > 0
+        ? `تم اختيار ${lines.length} أصناف • الإجمالي الحالي ${total} ريال`
+        : 'اضغط على أي صنف لزيادة عدده (1، 2، 3...)';
+
+      grid.innerHTML = '';
+
+      state.items.forEach(item => {
+        const qty = Number(state.quantities[item.id] || 0);
+        const note = (state.itemNotes[item.id] || '').trim();
+        const isSelected = qty > 0;
+        const subtotal = item.price * qty;
+
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.onclick = () => incrementItem(item.id);
+        card.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            incrementItem(item.id);
+          }
+        };
+
+        card.className = [
+          'rounded-2xl p-3 flex flex-col justify-between gap-2.5 cursor-pointer select-none transition border',
+          isSelected
+            ? 'bg-watermelon-soft/65 border-watermelon shadow-sm ring-1 ring-watermelon/40'
+            : 'bg-sand-light border-sand-border hover:border-mocha/50 shadow-2xs'
+        ].join(' ');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-extrabold text-sm sm:text-base text-mocha leading-snug">${escapeHtml(item.name)}</span>
+            <span class="shrink-0 min-w-[26px] h-[26px] px-2 rounded-full text-xs font-extrabold flex items-center justify-center ${
+              isSelected ? 'bg-watermelon text-mocha-dark shadow-2xs' : 'bg-sand text-mocha/60'
+            }">${qty}</span>
+          </div>
+
+          <div>
+            <div class="text-xs text-mocha/70 font-semibold">سعر القطعة: ${item.price} ريال</div>
+            ${
+              isSelected
+                ? `<div class="text-xs sm:text-sm font-extrabold text-mocha mt-0.5">المجموع: ${subtotal} ريال</div>`
+                : ''
+            }
+          </div>
+
+          ${
+            isSelected
+              ? `<div class="flex items-center gap-1.5 pt-1.5 border-t border-watermelon-border/70">
+                  <button
+                    type="button"
+                    aria-label="تقليل العدد"
+                    onclick="decrementItem(event, '${item.id}')"
+                    class="w-8 h-8 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-extrabold text-base flex items-center justify-center active:scale-95 transition shrink-0"
+                  >-</button>
+                  <button
+                    type="button"
+                    onclick="openItemNoteModal(event, '${item.id}')"
+                    class="flex-1 min-w-0 h-8 px-2 rounded-xl text-[11px] sm:text-xs font-bold truncate flex items-center justify-center gap-1 transition ${
+                      note
+                        ? 'bg-mocha text-sand-light border border-mocha'
+                        : 'bg-sand-light text-mocha hover:bg-sand border border-sand-border'
+                    }"
+                  >
+                    <span>📝</span>
+                    <span class="truncate">${escapeHtml(note || 'ملاحظة')}</span>
+                  </button>
+                </div>`
+              : `<div class="text-[11px] text-mocha/50 font-semibold pt-0.5">اضغط للإضافة +</div>`
+          }
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    /* ---------------- تنسيق الرسالة النهائية بدون علامة الضرب ---------------- */
+    function formatOrderMessage(lines, total, generalNote, senderName, recipientName) {
+      const sender = senderName || 'مستخدم';
+      let out = `🛒 قائمة مقاضي من: ${sender}`;
+      if (recipientName) out += ` إلى: ${recipientName}`;
+      out += `\n--------------------\n`;
+
+      lines.forEach(line => {
+        // عرض اسم الصنف والكمية وناتج السعر مباشرة دون كتابة جدول الضرب
+        out += `• ${line.name} (${line.quantity} حبة) — ${line.subtotal} ريال\n`;
+        if (line.note) {
+          out += `   ملاحظة: ${line.note}\n`;
+        }
+      });
+
+      out += `--------------------\n`;
+      if (generalNote && generalNote.trim()) {
+        out += `ملاحظة عامة: ${generalNote.trim()}\n`;
+      }
+      out += `الإجمالي النهائي: ${total} ريال`;
+      return out;
+    }
+
+    function copyOrderText() {
+      const lines = getSelectedLines();
+      if (lines.length === 0) {
+        showMessage('اختر صنفاً واحداً على الأقل لنسخ الرسالة');
+        return;
+      }
+      const total = getTotalAmount();
+      const generalNote = document.getElementById('generalNoteInput').value || '';
+      const text = formatOrderMessage(lines, total, generalNote, state.currentUser, '');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showMessage('تم نسخ رسالة المقاضي بنجاح');
+        }).catch(() => {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showMessage('تم نسخ رسالة المقاضي بنجاح');
+      } catch (_) {
+        showMessage('تعذر النسخ التلقائي في هذا المتصفح');
+      }
+    }
+
+    /* ---------------- إرسال الطلبات ---------------- */
+    function openSendModal() {
+      const lines = getSelectedLines();
+      if (lines.length === 0) {
+        showMessage('اختر صنفاً واحداً على الأقل قبل الإرسال');
+        return;
+      }
+
+      if (!state.currentUser) {
+        openNameModal();
+        showMessage('اختر أو اكتب اسمك أولاً ليظهر كمرسل');
+        return;
+      }
+
+      const candidateSet = new Set([...DEFAULT_MEMBERS, ...state.members]);
+      candidateSet.delete(state.currentUser);
+      const candidates = Array.from(candidateSet);
+      if (candidates.length === 0) candidates.push('العائلة');
+
+      state.selectedRecipient = candidates[0];
+
+      const chipsBox = document.getElementById('recipientChips');
+      const selectEl = document.getElementById('recipientSelect');
+      chipsBox.innerHTML = '';
+      selectEl.innerHTML = '';
+
+      candidates.forEach(person => {
+        const opt = document.createElement('option');
+        opt.value = person;
+        opt.textContent = person;
+        selectEl.appendChild(opt);
+
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.textContent = person;
+        chip.className = 'px-3 py-1 rounded-full text-xs font-bold border transition';
+        chip.onclick = () => {
+          state.selectedRecipient = person;
+          selectEl.value = person;
+          document.getElementById('customRecipientInput').value = '';
+          highlightRecipientChips();
+        };
+        chipsBox.appendChild(chip);
+      });
+
+      selectEl.onchange = () => {
+        state.selectedRecipient = selectEl.value;
+        highlightRecipientChips();
+      };
+
+      document.getElementById('customRecipientInput').value = '';
+      document.getElementById('customRecipientInput').oninput = () => highlightRecipientChips();
+      document.getElementById('generalNoteInput').value = '';
+
+      const total = getTotalAmount();
+      document.getElementById('sendCountSummary').textContent = `عدد الأصناف: ${lines.length}`;
+      document.getElementById('sendTotalSummary').textContent = `الإجمالي: ${total} ريال`;
+
+      highlightRecipientChips();
+      openModal('sendModal');
+    }
+
+    function highlightRecipientChips() {
+      const customVal = document.getElementById('customRecipientInput').value.trim();
+      const activeName = customVal ? '' : state.selectedRecipient;
+      const buttons = document.querySelectorAll('#recipientChips button');
+      buttons.forEach(btn => {
+        const isMatch = btn.textContent === activeName;
+        btn.className = isMatch
+          ? 'px-3 py-1 rounded-full text-xs font-extrabold border bg-watermelon text-mocha-dark border-watermelon transition'
+          : 'px-3 py-1 rounded-full text-xs font-bold border bg-sand text-mocha border-sand-border hover:bg-sand-dark transition';
+      });
+    }
+
+    function confirmSendOrder() {
+      const lines = getSelectedLines();
+      if (lines.length === 0) return;
+
+      const customRecipient = document.getElementById('customRecipientInput').value.trim();
+      const recipient = customRecipient || state.selectedRecipient || 'أبي';
+      const generalNote = document.getElementById('generalNoteInput').value.trim();
+      const total = getTotalAmount();
+
+      if (!state.members.includes(recipient)) {
+        state.members.unshift(recipient);
+      }
+
+      const now = new Date();
+      const formattedTime = now.toLocaleString('ar-YE', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const orderRecord = {
+        id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        sender: state.currentUser,
+        recipient,
+        lines,
+        generalNote,
+        totalPrice: total,
+        timestamp: formattedTime,
+        completed: false
+      };
+
+      state.orders.unshift(orderRecord);
+      state.quantities = {};
+      state.itemNotes = {};
+
+      persistState();
+      renderItemsGrid();
+      updateIncomingBadge();
+      closeModal('sendModal');
+      showMessage(`تم إرسال الطلب إلى (${recipient}) بنجاح`);
+      switchTab('inbox');
+    }
+
+    function seedDemoOrderIfEmpty() {
+      const senderName = state.currentUser && state.currentUser !== 'أبي' ? state.currentUser : 'أمي';
+      const recipientName = state.currentUser || 'أبي';
+      const now = new Date().toLocaleString('ar-YE', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const sampleLines = [
+        { name: 'عصير ابو مئه', unitPrice: 100, quantity: 3, subtotal: 300, note: 'بارد إن أمكن' },
+        { name: 'روتي', unitPrice: 50, quantity: 2, subtotal: 100, note: '' },
+        { name: 'اندومي', unitPrice: 170, quantity: 1, subtotal: 170, note: 'بدون فلفل حار' }
+      ];
+
+      state.orders.unshift({
+        id: 'demo_' + Date.now(),
+        sender: senderName,
+        recipient: recipientName,
+        lines: sampleLines,
+        generalNote: 'الرجاء إحضار المقاضي قبل المغرب',
+        totalPrice: 570,
+        timestamp: now,
+        completed: false
+      });
+
+      persistState();
+      updateIncomingBadge();
+      renderOrders();
+      switchTab('inbox');
+      showMessage(`تم إنشاء طلب تجريبي موجّه إلى (${recipientName})`);
+    }
+
+    /* ---------------- عرض الطلبات الواردة ---------------- */
+    function setInboxFilter(onlyMine) {
+      state.filterOnlyMine = onlyMine;
+      const mineBtn = document.getElementById('filterMineBtn');
+      const allBtn = document.getElementById('filterAllBtn');
+
+      if (onlyMine) {
+        mineBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-mocha text-sand-light shadow-xs transition';
+        allBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sand hover:bg-sand-dark text-mocha transition';
+      } else {
+        allBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-mocha text-sand-light shadow-xs transition';
+        mineBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sand hover:bg-sand-dark text-mocha transition';
+      }
+      renderOrders();
+    }
+
+    function toggleOrderCompleted(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.completed = !order.completed;
+      persistState();
+      updateIncomingBadge();
+      renderOrders();
+    }
+
+    function deleteOrder(orderId) {
+      state.orders = state.orders.filter(o => o.id !== orderId);
+      persistState();
+      updateIncomingBadge();
+      renderOrders();
+      showMessage('تم حذف الطلب');
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersContainer');
+      const filtered = state.orders.filter(order => {
+        if (!state.filterOnlyMine) return true;
+        if (!state.currentUser) return true;
+        return order.recipient === state.currentUser;
+      });
+
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-sand-light rounded-2xl border border-sand-border p-8 text-center space-y-2">
+            <div class="text-3xl">📭</div>
+            <div class="font-extrabold text-mocha">
+              ${state.filterOnlyMine && state.currentUser
+                ? `لا توجد طلبات واردة باسم (${escapeHtml(state.currentUser)}) حالياً`
+                : 'لا توجد أي طلبات مسجلة حتى الآن'}
+            </div>
+            <p class="text-xs text-mocha/70">يمكنك إرسال طلب جديد من تبويب «طلب مقاضي» أو تجربة زر «طلب تجريبي» بالأعلى.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(order => {
+        const card = document.createElement('article');
+        card.className = [
+          'bg-sand-light rounded-2xl p-4 shadow-xs border transition',
+          order.completed ? 'border-sand-border opacity-80' : 'border-watermelon'
+        ].join(' ');
+
+        const linesHtml = (order.lines || []).map(line => `
+          <div class="py-2 border-b border-dashed border-sand-border last:border-b-0">
+            <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-extrabold text-mocha">
+              <span>• ${escapeHtml(line.name)} <span class="font-bold text-mocha/70">(${line.quantity} حبة)</span></span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-sand text-mocha font-extrabold">${line.subtotal} ريال</span>
+            </div>
+            ${
+              line.note
+                ? `<div class="mt-1.5 mr-3 px-2.5 py-1 rounded-lg bg-watermelon-soft border border-watermelon-border text-[11px] sm:text-xs font-bold text-mocha">
+                    ملاحظة الصنف: ${escapeHtml(line.note)}
+                   </div>`
+                : ''
+            }
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-sand-border">
+            <div>
+              <div class="text-sm sm:text-base font-extrabold text-mocha flex flex-wrap items-center gap-1.5">
+                <span>المرسل: ${escapeHtml(order.sender)}</span>
+                <span class="text-watermelon-dark">←</span>
+                <span>المستلم: ${escapeHtml(order.recipient)}</span>
+              </div>
+              <div class="text-[11px] sm:text-xs text-mocha/65 mt-0.5">🕒 ${escapeHtml(order.timestamp || '')}</div>
+            </div>
+
+            <button
+              type="button"
+              onclick="deleteOrder('${order.id}')"
+              class="px-2.5 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition shrink-0"
+            >
+              حذف
+            </button>
+          </div>
+
+          <div class="my-1">
+            ${linesHtml}
+          </div>
+
+          ${
+            order.generalNote
+              ? `<div class="mt-2 p-2.5 rounded-xl bg-watermelon-soft border border-watermelon-border text-xs sm:text-sm font-bold text-mocha">
+                  📌 ملاحظة عامة: ${escapeHtml(order.generalNote)}
+                 </div>`
+              : ''
+          }
+
+          <div class="mt-3 pt-3 border-t border-sand-border flex flex-wrap items-center justify-between gap-2">
+            <div class="text-base sm:text-lg font-extrabold text-mocha">
+              السعر النهائي: <span class="px-2.5 py-0.5 rounded-xl bg-mocha text-sand-light">${order.totalPrice} ريال</span>
+            </div>
+            <button
+              type="button"
+              onclick="toggleOrderCompleted('${order.id}')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                order.completed
+                  ? 'bg-mocha text-sand-light'
+                  : 'bg-watermelon-soft hover:bg-watermelon/35 text-mocha border border-watermelon-border'
+              }"
+            >
+              ${order.completed ? '✓ تم الشراء' : 'تحديد كمكتمل'}
+            </button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    /* ---------------- إدارة الأصناف (إضافة / تعديل / حذف) ---------------- */
+    function openItemModal(itemId) {
+      state.editingItemId = itemId || null;
+      const errEl = document.getElementById('itemFormError');
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      if (itemId) {
+        const existing = state.items.find(i => i.id === itemId);
+        if (!existing) return;
+        document.getElementById('itemModalTitle').textContent = 'تعديل الصنف';
+        document.getElementById('itemNameInput').value = existing.name;
+        document.getElementById('itemPriceInput').value = String(existing.price);
+      } else {
+        document.getElementById('itemModalTitle').textContent = 'إضافة صنف جديد';
+        document.getElementById('itemNameInput').value = '';
+        document.getElementById('itemPriceInput').value = '';
+      }
+
+      openModal('itemModal');
+      setTimeout(() => document.getElementById('itemNameInput').focus(), 80);
+    }
+
+    function saveItem() {
+      const nameInput = document.getElementById('itemNameInput');
+      const priceInput = document.getElementById('itemPriceInput');
+      const errEl = document.getElementById('itemFormError');
+
+      const name = nameInput.value.trim();
+      const price = Number(priceInput.value);
+
+      if (!name) {
+        errEl.textContent = 'يرجى إدخال اسم الصنف';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!Number.isFinite(price) || price < 0) {
+        errEl.textContent = 'يرجى إدخال سعر صحيح بالريال (0 أو أكثر)';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const cleanPrice = Math.round(price);
+
+      if (state.editingItemId) {
+        const idx = state.items.findIndex(i => i.id === state.editingItemId);
+        if (idx !== -1) {
+          state.items[idx] = { ...state.items[idx], name, price: cleanPrice };
+        }
+        showMessage('تم تحديث بيانات الصنف');
+      } else {
+        const newItem = {
+          id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          name,
+          price: cleanPrice
+        };
+        state.items.push(newItem);
+        showMessage('تمت إضافة الصنف الجديد');
+      }
+
+      persistState();
+      closeModal('itemModal');
+      renderItemsGrid();
+      renderManageItems();
+    }
+
+    function deleteItem(itemId) {
+      state.items = state.items.filter(i => i.id !== itemId);
+      delete state.quantities[itemId];
+      delete state.itemNotes[itemId];
+      persistState();
+      renderItemsGrid();
+      renderManageItems();
+      showMessage('تم حذف الصنف');
+    }
+
+    function renderManageItems() {
+      const list = document.getElementById('manageItemsList');
+      list.innerHTML = '';
+
+      if (state.items.length === 0) {
+        list.innerHTML = `
+          <div class="bg-sand-light rounded-2xl border border-sand-border p-6 text-center text-sm text-mocha/70">
+            لا توجد أصناف حالياً. اضغط على «إضافة صنف» لإضافة أول صنف.
+          </div>
+        `;
+        return;
+      }
+
+      state.items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'bg-sand-light rounded-2xl border border-sand-border px-4 py-3 flex items-center justify-between gap-2 shadow-2xs';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm sm:text-base text-mocha truncate">${escapeHtml(item.name)}</div>
+            <div class="text-xs text-mocha/75 font-bold">${item.price} ريال</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="openItemModal('${item.id}')"
+              class="px-3 py-1.5 rounded-xl bg-sand hover:bg-sand-dark text-mocha text-xs font-bold transition"
+            >
+              تعديل
+            </button>
+            <button
+              type="button"
+              onclick="deleteItem('${item.id}')"
+              class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition"
+            >
+              حذف
+            </button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* التشغيل الأولي */
+    syncUserUI();
+    renderItemsGrid();
+    renderOrders();
+    renderManageItems();
+  </script>
+</body>
+</html>
+```
